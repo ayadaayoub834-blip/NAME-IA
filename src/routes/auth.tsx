@@ -1,12 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { MailCheck } from "lucide-react";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/use-account";
 import { useUiLanguage } from "@/hooks/use-ui-language";
@@ -54,7 +52,6 @@ const COPY = {
     backToSignIn: "Back to sign in",
     or: "or continue with",
     google: "Continue with Google",
-    lovable: "Continue with Lovable",
     confirmationTitle: "Check your email",
     confirmationBody: "Click the confirmation link we sent to finish creating your account. Your 60 free seconds are waiting.",
     resetSent: "Check your email for a password reset link.",
@@ -82,7 +79,6 @@ const COPY = {
     backToSignIn: "العودة لتسجيل الدخول",
     or: "أو تابع باستخدام",
     google: "المتابعة باستخدام Google",
-    lovable: "المتابعة باستخدام Lovable",
     confirmationTitle: "تحقق من بريدك الإلكتروني",
     confirmationBody: "انقر رابط التأكيد الذي أرسلناه لإكمال إنشاء حسابك. رصيدك المجاني البالغ 60 ثانية بانتظارك.",
     resetSent: "تحقق من بريدك الإلكتروني للحصول على رابط إعادة تعيين كلمة المرور.",
@@ -117,7 +113,9 @@ function AuthPage() {
   const [confirmedSignup, setConfirmedSignup] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) void navigate({ to: "/", replace: true });
+    if (!loading && user) {
+      void navigate({ to: "/", replace: true });
+    }
   }, [loading, user, navigate]);
 
   const switchMode = (nextMode: Mode) => {
@@ -136,7 +134,7 @@ function AuthPage() {
     try {
       if (mode === "forgot") {
         const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: ${window.location.origin}/reset-password,
         });
         if (resetError) throw resetError;
         setMessage(t.resetSent);
@@ -167,26 +165,25 @@ function AuthPage() {
     }
   };
 
-  const handleSocial = async (provider: "google" | "lovable") => {
+  const handleGoogleLogin = async () => {
     setSubmitting(true);
     setError("");
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: `${window.location.origin}/auth`,
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin,
+        },
       });
-      if (result.error) throw result.error;
-      if (result.redirected) return;
-      await navigate({ to: "/", replace: true });
+      if (oauthError) throw oauthError;
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
-    } finally {
       setSubmitting(false);
     }
   };
 
   const title = mode === "sign-in" ? t.signInTitle : mode === "sign-up" ? t.signUpTitle : t.forgotTitle;
-  const subtitle = mode === "sign-in" ? t.signInSub : mode === "sign-up" ? t.signUpSub : t.forgotSub;
-
+  const subtitle = mode === "sign-in" ? t.signInSub : mode === "sign-up" ? t.signUpSub : t.forgotSub; 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,var(--glow),transparent_60%)]" />
@@ -279,26 +276,16 @@ function AuthPage() {
                     {t.or}
                     <span className="h-px flex-1 bg-border" />
                   </div>
-                  <div className="space-y-3">
+                  <div>
                     <Button
                       type="button"
                       className="h-11 w-full border font-medium shadow-none"
                       style={{ backgroundColor: "#FFFFFF", borderColor: "#747775", color: "#1F1F1F" }}
                       disabled={submitting}
-                      onClick={() => void handleSocial("google")}
+                      onClick={() => void handleGoogleLogin()}
                     >
                       <GoogleLogo />
                       {t.google}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-11 w-full"
-                      disabled={submitting}
-                      onClick={() => void handleSocial("lovable")}
-                    >
-                      <LovableMark className="size-[18px]" />
-                      {t.lovable}
                     </Button>
                   </div>
                 </>

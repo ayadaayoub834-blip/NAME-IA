@@ -160,6 +160,31 @@ function isVideoFile(file: File | Blob): boolean {
 function Index() {
   const navigate = useNavigate();
   const { ui, setUi } = useUiLanguage();
+    const [updatingApp, setUpdatingApp] = useState(false);
+
+  const handleUpdateApp = async () => {
+    setUpdatingApp(true);
+    try {
+      if ("serviceWorker" in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        for (const registration of registrations) {
+          await registration.update();
+          await registration.unregister();
+        }
+      }
+      if ("caches" in window) {
+        const cacheNames = await caches.keys();
+        await Promise.all(cacheNames.map((name) => caches.delete(name)));
+      }
+      toast.success(ui === "ar" ? "جارٍ تحميل أحدث نسخة من التطبيق..." : "Updating to latest version...");
+      setTimeout(() => {
+        window.location.reload();
+      }, 600);
+    } catch {
+      window.location.reload();
+    }
+  };
+
   const t = T[ui];
   const { user, balanceSeconds, isAdmin, refreshAccount } = useAccount();
   const [view, setView] = useState<View>("workspace");
@@ -330,7 +355,7 @@ function Index() {
       if (type === "video" && result.video) {
         const link = document.createElement("a");
         link.href = result.video;
-        link.download = `babel-${result.target}.${result.videoExtension ?? "mp4"}`;
+        link.download = babel-${result.target}.${result.videoExtension ?? "mp4"};
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -340,7 +365,7 @@ function Index() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${type === "srt" ? "subtitles" : "dubbed"}-${result.target}.${type === "srt" ? "srt" : "flac"}`;
+      link.download = ${type === "srt" ? "subtitles" : "dubbed"}-${result.target}.${type === "srt" ? "srt" : "flac"};
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -371,8 +396,8 @@ function Index() {
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="space-y-5 rounded-3xl border bg-card p-5 shadow-sm sm:p-6">
-              <div role="button" tabIndex={0} aria-label={file ? file.name : t.drop} onClick={() => inputRef.current?.click()} onKeyDown={(event) => event.key === "Enter" && inputRef.current?.click()} onDragOver={(event) => { event.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(event) => { event.preventDefault(); setDrag(false); pick(event.dataTransfer.files[0]); }} className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition ${drag ? "border-primary bg-accent" : "border-border hover:border-primary/60 hover:bg-muted"}`}>
-                <input ref={inputRef} type="file" accept="video/*,audio/*" disabled={running} className="hidden" onChange={(event) => pick(event.target.files?.[0])} />
+              <div role="button" tabIndex={0} aria-label={file ? file.name : t.drop} onClick={() => inputRef.current?.click()} onKeyDown={(event) => event.key === "Enter" && inputRef.current?.click()} onDragOver={(event) => { event.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(event) => { event.preventDefault(); setDrag(false); pick(event.dataTransfer.files[0]); }} className={flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition ${drag ? "border-primary bg-accent" : "border-border hover:border-primary/60 hover:bg-muted"}}>
+                <input ref={inputRef} type="file" accept="video/,audio/" disabled={running} className="hidden" onChange={(event) => pick(event.target.files?.[0])} />
                 {file ? <div className="flex w-full items-center gap-3 text-start"><Film className="size-8 shrink-0 text-primary" /><div className="min-w-0 flex-1"><p className="truncate font-medium">{file.name}</p><p className="text-xs text-muted-foreground">{(file.size / 1048576).toFixed(1)} MB</p></div><button aria-label="Remove" disabled={running} onClick={(event) => { event.stopPropagation(); clearFile(); }} className="rounded-full p-1 hover:bg-muted"><X className="size-4" /></button></div> : <><span className="mb-3 grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary"><Upload className="size-6" /></span><p className="font-semibold">{t.drop}</p><p className="mt-1 text-xs text-muted-foreground">{t.or}</p></>}
               </div>
 
@@ -382,7 +407,7 @@ function Index() {
               </div>
 
               <div className="space-y-2"><p className="text-sm font-semibold">{t.mode}</p><div className="grid gap-3 sm:grid-cols-2">
-                {(["subtitles", "dubbing"] as const).map((option) => <button key={option} type="button" onClick={() => setMode(option)} className={`rounded-2xl border p-4 text-start transition ${mode === option ? "border-primary bg-primary/10 shadow-sm" : "border-border hover:border-primary/50 hover:bg-muted"}`}><span className="flex items-center gap-2 font-semibold"><span className={`grid size-4 place-items-center rounded-full border ${mode === option ? "border-primary" : "border-muted-foreground"}`}><span className={`size-2 rounded-full bg-primary transition-opacity ${mode === option ? "opacity-100" : "opacity-0"}`} /></span>{option === "subtitles" ? t.subtitlesMode : t.dubbingMode}</span><span className="mt-2 block text-xs leading-5 text-muted-foreground">{option === "subtitles" ? t.subtitlesModeD : t.dubbingModeD}</span></button>)}
+                {(["subtitles", "dubbing"] as const).map((option) => <button key={option} type="button" onClick={() => setMode(option)} className={rounded-2xl border p-4 text-start transition ${mode === option ? "border-primary bg-primary/10 shadow-sm" : "border-border hover:border-primary/50 hover:bg-muted"}}><span className="flex items-center gap-2 font-semibold"><span className={grid size-4 place-items-center rounded-full border ${mode === option ? "border-primary" : "border-muted-foreground"}}><span className={size-2 rounded-full bg-primary transition-opacity ${mode === option ? "opacity-100" : "opacity-0"}} /></span>{option === "subtitles" ? t.subtitlesMode : t.dubbingMode}</span><span className="mt-2 block text-xs leading-5 text-muted-foreground">{option === "subtitles" ? t.subtitlesModeD : t.dubbingModeD}</span></button>)}
               </div></div>
 
               <div className="divide-y divide-border rounded-2xl border">
@@ -416,6 +441,21 @@ function Index() {
       )}
 
       <footer className="relative border-t px-4 py-6 text-center text-xs text-muted-foreground"><span className="font-semibold tracking-[0.18em] text-foreground">BABEL</span><span className="mx-2">·</span>{t.footer}</footer>
+            <div className="mb-6 flex justify-center">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={updatingApp}
+          onClick={() => void handleUpdateApp()}
+          className="rounded-full text-xs"
+        >
+          {updatingApp
+            ? (ui === "ar" ? "جارٍ التحديث..." : "Updating...")
+            : (ui === "ar" ? "🔄 تحديث التطبيق إلى آخر نسخة" : "🔄 Update App")}
+        </Button>
+      </div>
+
       <PricingDialog open={pricingOpen} onOpenChange={setPricingOpen} ui={ui} />
     </div>
   );

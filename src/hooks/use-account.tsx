@@ -63,11 +63,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       setBalanceSeconds(creditsResult.data?.balance_seconds ?? null);
     }
 
+    const isOwnerEmail = userRef.current?.email?.toLowerCase() === "ayadaayoub834@gmail.com";
     if (adminResult.error) {
       console.error("Could not load account role", adminResult.error);
-      setIsAdmin(false);
+      setIsAdmin(isOwnerEmail);
     } else {
-      setIsAdmin(adminResult.data?.role === "admin");
+      setIsAdmin(isOwnerEmail || adminResult.data?.role === "admin");
     }
     setAccountLoading(false);
   }, []);
