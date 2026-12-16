@@ -1,0 +1,13 @@
+{
+  "projectId": "73679820",
+  "functions": {
+    "admin": {
+      "hasChanged": false,
+      "hash": "7f5dc2fad34b5d82f3c7167f3e87ababb798f1a2eaf90ffa397da1fc35d4f0d5"
+    },
+    "dubbing": {
+      "hasChanged": false,
+      "hash": "aec2e4f23e1099987bd708984f6a6320e44528bdc3938edde44b4813027a7932"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797177087491,
+      "tag": "0000_add_user_credits_and_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797177260482,
+      "tag": "0001_restrict_registration_helper",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797209532124,
+      "tag": "0002_real_dubbing_jobs",
+      "breakpoints": true
+    }
+  ]
+}

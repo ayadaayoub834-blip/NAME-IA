@@ -1,0 +1,26 @@
+{
+  "name": "BABEL — Every Word Connects Worlds",
+  "short_name": "BABEL",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#071a35",
+  "theme_color": "#071a35",
+  "icons": [
+    {
+      "src": "/image.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/image.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "/",
+  "scope": "/",
+  "orientation": "any",
+  "description": "Translate, subtitle, and dub videos with BABEL."
+}
