@@ -160,7 +160,7 @@ function isVideoFile(file: File | Blob): boolean {
 function Index() {
   const navigate = useNavigate();
   const { ui, setUi } = useUiLanguage();
-    const [updatingApp, setUpdatingApp] = useState(false);
+  const [updatingApp, setUpdatingApp] = useState(false);
 
   const handleUpdateApp = async () => {
     setUpdatingApp(true);
@@ -279,7 +279,6 @@ function Index() {
       setVideoError(true);
     }).finally(() => setVideoBuilding(false));
   }, [buildPreviewVideo, result]);
-
   const pick = useCallback((selected?: File | null) => {
     if (!selected || running) return;
     if ((!selected.type.startsWith("video/") && !selected.type.startsWith("audio/")) || selected.size > MAX_UPLOAD_BYTES) {
@@ -355,7 +354,7 @@ function Index() {
       if (type === "video" && result.video) {
         const link = document.createElement("a");
         link.href = result.video;
-        link.download = babel-${result.target}.${result.videoExtension ?? "mp4"};
+        link.download = `babel-${result.target}.${result.videoExtension ?? "mp4"}`;
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -365,7 +364,7 @@ function Index() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = ${type === "srt" ? "subtitles" : "dubbed"}-${result.target}.${type === "srt" ? "srt" : "flac"};
+      link.download = `${type === "srt" ? "subtitles" : "dubbed"}-${result.target}.${type === "srt" ? "srt" : "flac"}`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -396,8 +395,8 @@ function Index() {
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="space-y-5 rounded-3xl border bg-card p-5 shadow-sm sm:p-6">
-              <div role="button" tabIndex={0} aria-label={file ? file.name : t.drop} onClick={() => inputRef.current?.click()} onKeyDown={(event) => event.key === "Enter" && inputRef.current?.click()} onDragOver={(event) => { event.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(event) => { event.preventDefault(); setDrag(false); pick(event.dataTransfer.files[0]); }} className={flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition ${drag ? "border-primary bg-accent" : "border-border hover:border-primary/60 hover:bg-muted"}}>
-                <input ref={inputRef} type="file" accept="video/,audio/" disabled={running} className="hidden" onChange={(event) => pick(event.target.files?.[0])} />
+              <div role="button" tabIndex={0} aria-label={file ? file.name : t.drop} onClick={() => inputRef.current?.click()} onKeyDown={(event) => event.key === "Enter" && inputRef.current?.click()} onDragOver={(event) => { event.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(event) => { event.preventDefault(); setDrag(false); pick(event.dataTransfer.files[0]); }} className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition ${drag ? "border-primary bg-accent" : "border-border hover:border-primary/60 hover:bg-muted"}`}>
+                <input ref={inputRef} type="file" accept="video/*,audio/*" disabled={running} className="hidden" onChange={(event) => pick(event.target.files?.[0])} />
                 {file ? <div className="flex w-full items-center gap-3 text-start"><Film className="size-8 shrink-0 text-primary" /><div className="min-w-0 flex-1"><p className="truncate font-medium">{file.name}</p><p className="text-xs text-muted-foreground">{(file.size / 1048576).toFixed(1)} MB</p></div><button aria-label="Remove" disabled={running} onClick={(event) => { event.stopPropagation(); clearFile(); }} className="rounded-full p-1 hover:bg-muted"><X className="size-4" /></button></div> : <><span className="mb-3 grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary"><Upload className="size-6" /></span><p className="font-semibold">{t.drop}</p><p className="mt-1 text-xs text-muted-foreground">{t.or}</p></>}
               </div>
 
@@ -407,7 +406,7 @@ function Index() {
               </div>
 
               <div className="space-y-2"><p className="text-sm font-semibold">{t.mode}</p><div className="grid gap-3 sm:grid-cols-2">
-                {(["subtitles", "dubbing"] as const).map((option) => <button key={option} type="button" onClick={() => setMode(option)} className={rounded-2xl border p-4 text-start transition ${mode === option ? "border-primary bg-primary/10 shadow-sm" : "border-border hover:border-primary/50 hover:bg-muted"}}><span className="flex items-center gap-2 font-semibold"><span className={grid size-4 place-items-center rounded-full border ${mode === option ? "border-primary" : "border-muted-foreground"}}><span className={size-2 rounded-full bg-primary transition-opacity ${mode === option ? "opacity-100" : "opacity-0"}} /></span>{option === "subtitles" ? t.subtitlesMode : t.dubbingMode}</span><span className="mt-2 block text-xs leading-5 text-muted-foreground">{option === "subtitles" ? t.subtitlesModeD : t.dubbingModeD}</span></button>)}
+                {(["subtitles", "dubbing"] as const).map((option) => <button key={option} type="button" onClick={() => setMode(option)} className={`rounded-2xl border p-4 text-start transition ${mode === option ? "border-primary bg-primary/10 shadow-sm" : "border-border hover:border-primary/50 hover:bg-muted"}`}><span className="flex items-center gap-2 font-semibold"><span className={`grid size-4 place-items-center rounded-full border ${mode === option ? "border-primary" : "border-muted-foreground"}`}><span className={`size-2 rounded-full bg-primary transition-opacity ${mode === option ? "opacity-100" : "opacity-0"}`} /></span>{option === "subtitles" ? t.subtitlesMode : t.dubbingMode}</span><span className="mt-2 block text-xs leading-5 text-muted-foreground">{option === "subtitles" ? t.subtitlesModeD : t.dubbingModeD}</span></button>)}
               </div></div>
 
               <div className="divide-y divide-border rounded-2xl border">
@@ -433,15 +432,19 @@ function Index() {
               {videoError && <p className="mt-3 text-xs text-muted-foreground">{t.videoError}</p>}
               {jobMessage && <p role="status" className="mt-4 text-sm text-muted-foreground">{jobMessage}</p>}
               {activeId && !running && <Button variant="outline" className="mt-3" onClick={() => { setJobMessage(t.checking); void state.refetch(); }}>{t.checking}</Button>}
-              {user && <div className="mt-6 space-y-2"><h3 className="font-medium">{t.recent}</h3>{jobs.error && <p className="text-sm text-muted-foreground">{t.recentError}</p>}{jobs.data?.map((job: { id: string; file_name: string; status: string }) => <Button key={job.id} variant="outline" className="h-auto w-full justify-between gap-2 text-start" disabled={running && activeId !== job.id} onClick={() => void selectJob(job.id)}><span className="min-w-0 truncate">{job.file_name}</span><span className="shrink-0 text-xs">{job.status}</span></Button>)}</div>}
+              {user && <div className="mt-6 space-y-2"><h3 className="font-medium">{t.recent}</h3>{jobs.error && <p className="text-sm text-muted-foreground">{t.recentError}</p>}{jobs.data?.map((job: { id: string; file_name: string; status: string }) => <Button key={job.id} variant="outline" className="w-full justify-between" onClick={() => void selectJob(job.id)}><span className="truncate">{job.file_name}</span><span className="text-xs text-muted-foreground">{job.status}</span></Button>)}</div>}
             </div>
           </div>
-          <InstallApp ui={ui} />
+
+          <div className="mt-10">
+            <InstallApp ui={ui} />
+          </div>
         </main>
       )}
 
-      <footer className="relative border-t px-4 py-6 text-center text-xs text-muted-foreground"><span className="font-semibold tracking-[0.18em] text-foreground">BABEL</span><span className="mx-2">·</span>{t.footer}</footer>
-            <div className="mb-6 flex justify-center">
+      <PricingDialog open={pricingOpen} onOpenChange={setPricingOpen} ui={ui} />
+      <footer className="relative border-t px-4 py-6 text-center text-xs text-muted-foreground">{t.footer}</footer>
+      <div className="mb-6 flex justify-center">
         <Button
           type="button"
           variant="outline"
@@ -455,8 +458,6 @@ function Index() {
             : (ui === "ar" ? "🔄 تحديث التطبيق إلى آخر نسخة" : "🔄 Update App")}
         </Button>
       </div>
-
-      <PricingDialog open={pricingOpen} onOpenChange={setPricingOpen} ui={ui} />
     </div>
   );
 }
